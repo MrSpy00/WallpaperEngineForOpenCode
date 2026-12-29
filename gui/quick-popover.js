@@ -2,10 +2,10 @@
 // NOTE: OpenCode Desktop's `popover_view_impl` does NOT wrap popover content in a card frame;
 // the plugin owns the floating card's fixed width, fill, border, radius, and shadow.
 
-const { BUILT_IN_SHADERS } = require("./constants");
+const { BUILT_IN_SHADERS, SETTINGS_PAGE_ID } = require("./constants");
 
 const CARD_STYLE = Object.freeze({
-  key: "aegis-quick-popover-card",
+  key: "we-quick-popover-card",
   role: "dialog",
   w: 324,
   pad: 14,
@@ -69,7 +69,7 @@ function createQuickPopover(deps) {
       ui.text(t("nav.brandTitle"), TITLE_TEXT),
       ui.spacer(),
       ui.switch({
-        key: "aegis-qp-enabled",
+        key: "we-qp-enabled",
         checked: Boolean(c.enabled),
         onChange: view.Handler((ev) => actions.patchConfig({ enabled: Boolean(ev && ev.checked) }, true, true, false)),
       }),
@@ -77,7 +77,7 @@ function createQuickPopover(deps) {
 
     const transport = ui.row(ACTION_ROW, [
       ui.button({
-        key: "aegis-qp-pause",
+        key: "we-qp-pause",
         grow: 1,
         text: c.paused ? t("actions.resume") : t("actions.pause"),
         size: "small",
@@ -85,7 +85,7 @@ function createQuickPopover(deps) {
         onPress: view.Handler(() => actions.patchConfig({ paused: !c.paused }, true, true, false)),
       }),
       ui.button({
-        key: "aegis-qp-next",
+        key: "we-qp-next",
         grow: 1,
         text: t("actions.next"),
         size: "small",
@@ -93,7 +93,7 @@ function createQuickPopover(deps) {
         onPress: view.Handler(() => { void actions.nextWallpaper("sequential"); }),
       }),
       ui.button({
-        key: "aegis-qp-random",
+        key: "we-qp-random",
         grow: 1,
         text: t("actions.random"),
         size: "small",
@@ -105,7 +105,7 @@ function createQuickPopover(deps) {
     const shapeControl = ui.col(SLIDER_COL, [
       ui.text(t("shape.quickLabel"), LABEL_TEXT),
       ui.segmented({
-        key: "aegis-qp-shape",
+        key: "we-qp-shape",
         w: "full",
         value: a.maskShape || "none",
         showLabels: true,
@@ -120,7 +120,7 @@ function createQuickPopover(deps) {
     const shaderChips = ui.row(CHIP_ROW, BUILT_IN_SHADERS.map((s) => {
       const active = c.activeKind === "shader" && c.shaderPreset === s.id;
       return ui.button({
-        key: `aegis-qp-shader-${s.id}`,
+        key: `we-qp-shader-${s.id}`,
         text: s.name,
         size: "small",
         variant: active ? "primary" : "neutral",
@@ -131,7 +131,7 @@ function createQuickPopover(deps) {
     }));
 
     const studioBtn = ui.button({
-      key: "aegis-qp-open-studio",
+      key: "we-qp-open-studio",
       w: "full",
       text: t("actions.openStudio"),
       icon: "sliders",
@@ -142,14 +142,14 @@ function createQuickPopover(deps) {
           try { Popover.Close(); } catch (_err) { /* ignore */ }
         }
         if (Layout && typeof Layout.OpenSettings === "function") {
-          Layout.OpenSettings("wallpaper-engine");
+          Layout.OpenSettings(SETTINGS_PAGE_ID);
         }
       }),
     });
 
     const fitQuick = ui.row(ACTION_ROW, [
       ui.segmented({
-        key: "aegis-qp-fit",
+        key: "we-qp-fit",
         grow: 1,
         value: a.fit || "fill",
         showLabels: true,
@@ -163,7 +163,7 @@ function createQuickPopover(deps) {
         }),
       }),
       ui.button({
-        key: "aegis-qp-center",
+        key: "we-qp-center",
         text: t("geometry.resetPos"),
         size: "small",
         variant: "outline",
@@ -179,11 +179,11 @@ function createQuickPopover(deps) {
       header,
       ui.divider(),
       transport,
-      sliderBlock(view, "aegis-qp-opacity", t("appearance.opacity"), a.opacity, 0, 1, 0.01, (v) => `${Math.round((v || 0) * 100)}%`, "opacity"),
-      sliderBlock(view, "aegis-qp-blur", t("appearance.blur"), a.blur, 0, 24, 0.5, (v) => `${(v || 0).toFixed(1)} px`, "blur"),
-      sliderBlock(view, "aegis-qp-zoom", t("geometry.zoom"), a.zoom, 0.25, 4.0, 0.05, (v) => `${(v || 1).toFixed(2)}x`, "zoom"),
-      sliderBlock(view, "aegis-qp-panx", t("appearance.panX"), a.panX, -1.0, 1.0, 0.02, (v) => `${Math.round((v || 0) * 100)}%`, "panX"),
-      sliderBlock(view, "aegis-qp-pany", t("appearance.panY"), a.panY, -1.0, 1.0, 0.02, (v) => `${Math.round((v || 0) * 100)}%`, "panY"),
+      sliderBlock(view, "we-qp-opacity", t("appearance.opacity"), a.opacity, 0, 1, 0.01, (v) => `${Math.round((v || 0) * 100)}%`, "opacity"),
+      sliderBlock(view, "we-qp-blur", t("appearance.blur"), a.blur, 0, 24, 0.5, (v) => `${(v || 0).toFixed(1)} px`, "blur"),
+      sliderBlock(view, "we-qp-zoom", t("geometry.zoom"), a.zoom, 0.25, 4.0, 0.05, (v) => `${(v || 1).toFixed(2)}x`, "zoom"),
+      sliderBlock(view, "we-qp-panx", t("appearance.panX"), a.panX, -1.0, 1.0, 0.02, (v) => `${Math.round((v || 0) * 100)}%`, "panX"),
+      sliderBlock(view, "we-qp-pany", t("appearance.panY"), a.panY, -1.0, 1.0, 0.02, (v) => `${Math.round((v || 0) * 100)}%`, "panY"),
       fitQuick,
       shapeControl,
       shaderChips,

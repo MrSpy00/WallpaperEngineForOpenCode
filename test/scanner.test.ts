@@ -12,7 +12,7 @@ import {
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aegis-wp-scan-"))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wefo-scan-"))
   tempDirs.push(dir)
   return dir
 }

@@ -15,7 +15,7 @@ import { createDefaultConfig } from "../src/core/schema.js"
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aegis-wp-cfg-"))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wefo-cfg-"))
   tempDirs.push(dir)
   return dir
 }

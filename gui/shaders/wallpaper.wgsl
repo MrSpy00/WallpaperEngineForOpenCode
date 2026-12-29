@@ -1,4 +1,4 @@
-// aegis wallpaper engine — OpenCode Desktop Rune GPU Fragment Shader
+// Wallpaper Engine For OpenCode — OpenCode Desktop Rune GPU Fragment Shader
 // Strictly uses verified Rune prelude from opencode-desktop.dll (Contract 1.22+):
 //   RuneShaderUniforms { size, pixel_size, layer_offset, layer_size, scale, time, ... }
 //   RuneShaderIn, u_rune, rune_sample_srgb, rune_from_srgb,

@@ -12,6 +12,7 @@ import {
   saveLibraryCache,
   type ConfigStorePaths,
 } from "./config-store.js"
+import { DEFAULT_EXPORT_PRESET_NAME, DISPLAY_NAME } from "./meta.js"
 import { pickNextWallpaper } from "./rotation.js"
 import {
   BUILT_IN_PRESETS,
@@ -38,6 +39,15 @@ import {
 } from "./wallpaper-scanner.js"
 
 // Desktop `Source::Data` caps `data:` URLs at 16 MiB (base64 expands raw bytes by ~4/3).
+const APP_VERSION: string = (() => {
+  try {
+    const raw = fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8")
+    const parsed = JSON.parse(raw) as { version?: unknown }
+    return typeof parsed.version === "string" && parsed.version.trim().length > 0 ? parsed.version.trim() : "0.0.0"
+  } catch {
+    return "0.0.0"
+  }
+})()
 // Keeping raw transfers <= 11 MiB ensures the data URL always stays under 16 MiB.
 const MAX_ASSET_BYTES = 11 * 1024 * 1024
 const AUTO_DOWNSCALE_THRESHOLD_BYTES = 4.5 * 1024 * 1024
@@ -130,7 +140,7 @@ export class WallpaperEngineService {
         ffmpeg: this.videoBridge.isAvailable(),
         steamFound: this.steamRoots.length > 0,
         steamRootCount: this.steamRoots.length,
-        version: "0.0.1",
+        version: APP_VERSION,
         videoStatus: this.videoBridge.getStatus(),
       },
     }
@@ -583,7 +593,7 @@ export class WallpaperEngineService {
     return { ok: true, presets: this.allPresets() }
   }
 
-  public exportPreset(name = "aegis preset", description = "") {
+  public exportPreset(name = DEFAULT_EXPORT_PRESET_NAME, description = "") {
     const envelope = sanitizePresetForExport(this.config, name, description)
     return { ok: true, json: JSON.stringify(envelope, null, 2), preset: envelope }
   }
@@ -608,7 +618,7 @@ export class WallpaperEngineService {
     const c = this.config
     const counts = computeCounts(this.items)
     return [
-      `aegis wallpaper engine`,
+      DISPLAY_NAME,
       `Status: ${c.enabled ? (c.paused ? "paused" : "enabled") : "disabled"}`,
       `Active: ${c.activeId} (${c.activeKind})`,
       `Region: ${c.appearance.region} | Mode: ${c.appearance.compositeMode}`,

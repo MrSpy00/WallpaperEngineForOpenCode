@@ -1,5 +1,5 @@
 {
-  "name": "opencode-aegis-wallpaper-engine",
+  "name": "wallpaper-engine-for-opencode",
   "version": "0.0.1",
   "description": "GPU-accelerated wallpapers, live WGSL shaders, liquid glass, Steam Wallpaper Engine library, presets, and TUI companion for OpenCode V2.",
   "type": "module",

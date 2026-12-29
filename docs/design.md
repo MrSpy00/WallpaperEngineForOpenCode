@@ -1,4 +1,4 @@
-# Tasarım Dokümanı — `aegis-wallpaper-engine`
+# Tasarım Dokümanı — `WallpaperEngineForOpenCode`
 
 ## 1. Problem ve Amaç
 
@@ -25,15 +25,15 @@ Bu nedenle çok parçalı tek bir OpenCode V2 paketi (`server` + `rpc` + `tui` +
 ## 4. Mimari
 
 ```text
-[Server: src/index.ts + src/rpc.ts]  <── JSON Schema RPC (aegis.wallpaper-engine) ──>  [Desktop GUI: gui/*]
+[Server: src/index.ts + src/rpc.ts]  <── JSON Schema RPC (wallpaper-engine-for-opencode) ──>  [Desktop GUI: gui/*]
   ├─ config-store.ts (atomik JSON + LRU disk prune)                                     ├─ init.js (Store + RPC sync + AddTitlebarItem)
   ├─ wallpaper-scanner.ts (Steam VDF + 431960 + custom)                                 ├─ compat.js (feature detection + task timers)
   ├─ scene-pkg.ts (range-read PKGV/TEX + LZ4 + DXT1/3/5)                                ├─ shader-bridge.js (WGSL + Images.Load + video)
   ├─ video-bridge.ts (ffmpeg tek-slot JPEG + SOF boyut)                                 ├─ thumb-cache.js (deferred LRU thumbnails)
   └─ rotation.ts / schema.ts                                                            ├─ shaders/wallpaper.wgsl (7 shader + 13-tap Gaussian)
                                                                                         ├─ settings-ui.js (5 sekmeli stüdyo + 3x3 odak)
-[TUI: src/tui.tsx]  <── RPC / yerel fallback ──>                                        └─ quick-popover.js (Titlebar wp paneli)
-  ├─ /aegis-wallpaper-studio (ASCII/Unicode önizleme)
+[TUI: src/tui.tsx]  <── RPC / yerel fallback ──>                                        └─ quick-popover.js (Titlebar hızlı kontrol paneli)
+  ├─ /wallpaper-studio (ASCII/Unicode önizleme)
   └─ home.footer.status + opsiyonel home.footer banner
 ```
 
@@ -46,6 +46,6 @@ Bu nedenle çok parçalı tek bir OpenCode V2 paketi (`server` + `rpc` + `tui` +
 - **Performans:** Statik görsellerde `clock: false`, blur `<= 0.05` olduğunda erken çıkış, video için tek-slot ring buffer, odak/gizleme/reduced-motion otomatik duraklatma ve `view.Memo` ile değişmeyen karelerde 0 JS çalışması.
 - **Geri alma:** Yalnızca junction bağlantısını kaldırmak yeterlidir; proje kaynak dosyaları korunur:
   ```powershell
-  Remove-Item "$env:USERPROFILE\.config\opencode\plugins\aegis-wallpaper-engine"
+  Remove-Item "$env:USERPROFILE\.config\opencode\plugins\WallpaperEngineForOpenCode"
   ```
   (`opencode.json` girdisi kullanıldıysa o girdi kaldırılır; tüm shader ve kaynaklar `ctx.Disposing` ile otomatik serbest bırakılır.)

@@ -1,4 +1,4 @@
-// Full 5-tab Settings Studio for aegis wallpaper engine:
+// Full 5-tab Settings Studio for Wallpaper Engine For OpenCode:
 // Library, Appearance & Glass, Geometry & Shapes & FX, Performance, Presets & Backup.
 // Strictly follows OpenCode Desktop Contract 1.22/1.23 prop names, FontWeight values,
 // unique control keys, and frozen shared style objects.

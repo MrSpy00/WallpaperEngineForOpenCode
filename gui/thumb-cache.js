@@ -3,6 +3,7 @@
 // off-thread `Images.Load("data:...", { maxSize: 192 })` decoder — zero JS base64 loops,
 // bounded concurrency (max 2 in-flight RPCs), automatic LRU VRAM eviction.
 
+const { PLUGIN_ID } = require("./constants");
 const { unwrapRpcResponse, scheduleDelay } = require("./compat");
 
 const MAX_CACHE_ENTRIES = 48;
@@ -86,7 +87,7 @@ function createThumbCache(deps) {
 
   async function loadOne(id) {
     try {
-      const res = await Server.RpcAsync("aegis.wallpaper-engine", "readAssetBase64", {
+      const res = await Server.RpcAsync(PLUGIN_ID, "readAssetBase64", {
         id,
         preview: true,
         thumb: true,

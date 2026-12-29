@@ -1,10 +1,10 @@
-# aegis-wallpaper-engine — AGENTS.md
+# WallpaperEngineForOpenCode — AGENTS.md
 
 > Kök sözleşme: [../AGENTS.md](../AGENTS.md) · OpenCode V2 iç referansı: [../OPENCODE_V2_INTERNALS.md](../OPENCODE_V2_INTERNALS.md)
 
 ## Amaç ve Kapsam
 
-`aegis-wallpaper-engine`, [elysia395/dsh-wallpaper-engine](https://github.com/elysia395/dsh-wallpaper-engine) projesinin **OpenCode V2** (Desktop Rune GPU + Server + RPC + TUI) karşılığıdır.
+`WallpaperEngineForOpenCode`, [elysia395/dsh-wallpaper-engine](https://github.com/elysia395/dsh-wallpaper-engine) projesinin **OpenCode V2** (Desktop Rune GPU + Server + RPC + TUI) karşılığıdır.
 
 - **Kapsam içi:** Canlı WGSL GPU shader'ları (7 adet), yerel resim/video duvar kâğıtları, Steam Wallpaper Engine (`431960`) ve özel klasör taraması, ffmpeg tabanlı akıcı video köprüsü, sıvı cam/okunabilirlik kompozitleme modları, tema takip (dark/light), ayar yield, performans profilleri, preset içe/dışa aktarma (8 hazır preset), tam konum/boyut/döndürme/aynalama/şekil maskesi/renk & optik efekt kontrolleri, Titlebar hızlı kontrol popover'ı, 5 sekmeli ayar stüdyosu ve TUI eşlikçi ekranı.
 - **Kapsam dışı:** Ajan aracı (`ctx.tool.transform`) veya sistem promptu (`ctx.session.hook("context")`) ekleme — modele **0 token** yük bindirir. Steam QR giriş/otomatik Workshop indirme (kapsam dışı; mevcut yerel Workshop ve defaultprojects/myprojects klasörleri okunur).
@@ -14,13 +14,14 @@
 - **Server / RPC / TUI:** `@opencode/plugin` `^2.7.0` (`opencode v2.7.0`).
 - **Desktop GUI:** Rune GPU + Psychoscript CommonJS, `contract = "1.22"` (Contract `1.22`/`1.23` üzerinde doğrulandı).
 - **Plugin ID'leri:**
-  - Server / RPC / TUI: `aegis.wallpaper-engine`
-  - Desktop `plugin.toml`: `aegis-wallpaper-engine` (Desktop yalnızca `[a-z0-9-]` kabul eder).
+  - Server / RPC / TUI: `wallpaper-engine-for-opencode` (`src/core/meta.ts`)
+  - Desktop `plugin.toml`: `wallpaper-engine-for-opencode` (Desktop yalnızca `[a-z0-9-]` kabul eder; `gui/constants.js` ile tek kaynakta tutulur).
 
 ## Dosya Haritası
 
 | Yol | Sorumluluk |
 | :--- | :--- |
+| `src/core/meta.ts` | Sabitler, eklenti kimlikleri, görünen ad ve Steam/preset tanımları (tek doğruluk kaynağı) |
 | `src/core/schema.ts` | Yapılandırma şeması, 7 shader & 8 preset tanımı, normalizasyon, export/import sanitizasyonu |
 | `src/core/config-store.ts` | Dinamik veri dizini çözümü, BOM'suz atomik yazım, bozuk JSON kurtarma, bounded LRU `pruneDiskCache` |
 | `src/core/scene-pkg.ts` | Aralık okumalı `PKGV/TEX` çıkarıcı, saf TS LZ4 & BC1/BC2/BC3 (DXT1/3/5) kod çözücü, `readImageDimensions` |
@@ -30,7 +31,7 @@
 | `src/core/video-bridge.ts` | `ffmpeg` tespiti, güvenli `spawn` argümanlarıyla tek-slot JPEG kare köprüsü ve stall watchdog |
 | `src/core/tui-art.ts` | TUI ana ekran/stüdyo için duyarlı ASCII/Unicode ortam görseli |
 | `src/rpc.ts` | `WallpaperRpc` sözleşmesi (saf JSON Schema, sıfır harici bağımlılık) |
-| `src/index.ts` | Server parçası: RPC kayıtları ve `/aegis-wallpaper` komutu |
+| `src/index.ts` | Server parçası: RPC kayıtları ve `/wallpaper-engine` komutu |
 | `src/tui.tsx` | TUI eşlikçi: route, keymap komutları, preset seçici, home footer rozeti/banner'ı |
 | `gui/plugin.toml` | Desktop manifesti (`contract = "1.22"`, `capabilities = ["shaders", "server-rpc"]`) |
 | `gui/shaders/wallpaper.wgsl` | 7 canlı prosedürel shader + çift doku crossfade + bulanıklık + 4 kompozitleme modu |
@@ -64,7 +65,7 @@ npm pack --dry-run
 Yalnızca junction bağlantısını kaldırmak yeterlidir; proje kaynak dosyaları korunur:
 
 ```powershell
-Remove-Item "$env:USERPROFILE\.config\opencode\plugins\aegis-wallpaper-engine"
+Remove-Item "$env:USERPROFILE\.config\opencode\plugins\WallpaperEngineForOpenCode"
 ```
 
 (Windows PowerShell'de `Remove-Item` yalnızca junction bağlantısını kaldırır, hedef klasördeki kaynak koda dokunmaz.)

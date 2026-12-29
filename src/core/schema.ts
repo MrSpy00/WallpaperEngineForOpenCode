@@ -1,3 +1,5 @@
+import { DEFAULT_PRESET_ID, DEFAULT_PRESET_NAME, PRESET_FORMAT } from "./meta.js"
+
 export const CONFIG_SCHEMA_VERSION = 1
 
 export type WallpaperSourceKind =
@@ -188,7 +190,7 @@ export interface PresetRecord {
 }
 
 export interface ExportedPresetEnvelope {
-  format: "aegis-wallpaper-preset"
+  format: typeof PRESET_FORMAT
   schemaVersion: number
   name: string
   description?: string
@@ -276,8 +278,8 @@ export const SHADER_INDEX_MAP: Record<ShaderPresetId, number> = {
 
 export const BUILT_IN_PRESETS: readonly PresetRecord[] = [
   {
-    id: "aegis-obsidian-glass",
-    name: "aegis obsidian glass",
+    id: DEFAULT_PRESET_ID,
+    name: DEFAULT_PRESET_NAME,
     description: "Balanced dark liquid glass with sharp code readability.",
     builtIn: true,
     activeKind: "shader",
@@ -1005,7 +1007,7 @@ export function sanitizePresetForExport(
   const cleanAppearance: AppearanceConfig = { ...config.appearance }
   const cleanPerf: PerformanceConfig = { ...config.performance }
   return {
-    format: "aegis-wallpaper-preset",
+    format: PRESET_FORMAT,
     schemaVersion: CONFIG_SCHEMA_VERSION,
     name: (name || "Custom Preset").trim().slice(0, 80),
     description: description.trim().slice(0, 240),
@@ -1030,7 +1032,7 @@ export function parseImportedPreset(jsonText: string): { ok: true; preset: Prese
     return { ok: false, error: "Preset must be a JSON object." }
   }
   const obj = parsed as Record<string, unknown>
-  if (obj.format && obj.format !== "aegis-wallpaper-preset") {
+  if (obj.format && obj.format !== PRESET_FORMAT) {
     return { ok: false, error: "Unsupported preset format." }
   }
   const name = typeof obj.name === "string" && obj.name.trim().length > 0

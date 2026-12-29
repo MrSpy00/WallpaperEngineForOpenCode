@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `aegis-wallpaper-engine` are documented in this file.
+All notable changes to **WallpaperEngineForOpenCode** are documented in this file.
 
 ## [0.0.1] — 2026-12-30
 
@@ -16,5 +16,8 @@ All notable changes to `aegis-wallpaper-engine` are documented in this file.
 - **Bounded LRU disk cache** (`pruneDiskCache`: 48 MiB / 300 files, auto-removes stale v1 `scene-*` extracts).
 - **Zero-allocation uniform packing** (`uniformBufMain` / `uniformBufSidebar`) for lag-free slider drags.
 - **Off-thread `Images.Load("data:...", { maxSize })`** static decode + cooperative `task.wait()` chunked `base64ToBytesAsync()` preventing Desktop's 250 ms watchdog fault.
-- **TUI companion** (`src/tui.tsx`) with `/aegis-wallpaper-studio`, `/aegis-wallpaper-next`, `/aegis-wallpaper-toggle`, `/aegis-wallpaper-preset`, and home footer slot.
+- **TUI companion** (`src/tui.tsx`) with `/wallpaper-studio`, `/wallpaper-next`, `/wallpaper-toggle`, `/wallpaper-preset`, and home footer slot.
+- **Single-source-of-truth constants** (`src/core/meta.ts` and `gui/constants.js`) with dynamic `package.json` version lookup and zero hardcoded plugin IDs/titles.
+- **Expanded `.gitignore`** covering Bun/Node/TS outputs, packages, local secrets, runtime caches, backups, logs, and OS/editor files.
+- **Localized titlebar button (`id: "wallpaper"`)** showing `Wallpaper` (EN) / `Duvar Kâğıdı` (TR) with localized paused/off status variants instead of `wp`.
 - Bilingual **Türkçe / English** UI (`en.json`, `tr.json` at 100% key parity), README with SVG flags, and copy-paste agent setup prompt.

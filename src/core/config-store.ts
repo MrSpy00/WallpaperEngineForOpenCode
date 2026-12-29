@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
+import { DATA_DIR_NAME } from "./meta.js"
 import {
   createDefaultConfig,
   normalizeAppearance,
@@ -28,16 +29,16 @@ export interface LibraryCache {
 
 export function resolveDataDir(env: NodeJS.ProcessEnv = process.env): string {
   const xdg = env.XDG_DATA_HOME?.trim()
-  if (xdg) return path.join(xdg, "opencode", "aegis-wallpaper-engine")
+  if (xdg) return path.join(xdg, "opencode", DATA_DIR_NAME)
 
   if (process.platform === "win32") {
     const localAppData = env.LOCALAPPDATA?.trim()
-    if (localAppData) return path.join(localAppData, "opencode", "aegis-wallpaper-engine")
+    if (localAppData) return path.join(localAppData, "opencode", DATA_DIR_NAME)
     const appData = env.APPDATA?.trim()
-    if (appData) return path.join(appData, "opencode", "aegis-wallpaper-engine")
+    if (appData) return path.join(appData, "opencode", DATA_DIR_NAME)
   }
 
-  return path.join(os.homedir(), ".local", "share", "opencode", "aegis-wallpaper-engine")
+  return path.join(os.homedir(), ".local", "share", "opencode", DATA_DIR_NAME)
 }
 
 export function buildStorePaths(dataDir: string = resolveDataDir()): ConfigStorePaths {

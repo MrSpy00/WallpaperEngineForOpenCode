@@ -1,9 +1,16 @@
-// aegis wallpaper engine — OpenCode Desktop GUI entry (Contract 1.22+, CommonJS).
+// Wallpaper Engine For OpenCode — OpenCode Desktop GUI entry (Contract 1.22+, CommonJS).
 
 const plugin = require("@opencode/plugin");
 const ui = require("@opencode/ui");
 const { detectCapabilities, scheduleDelay, scheduleInterval, safeWarn, unwrapRpcResponse } = require("./compat");
 const {
+  PLUGIN_ID,
+  SETTINGS_PAGE_ID,
+  TITLEBAR_ITEM_ID,
+  TITLEBAR_ANCHOR_KEY,
+  PRESET_FORMAT,
+  PRESET_EXPORT_FILENAME,
+  DEFAULT_EXPORT_PRESET_NAME,
   BUILT_IN_SHADERS,
   BUILT_IN_PRESETS,
   defaultConfig,
@@ -154,7 +161,7 @@ module.exports = plugin.defineWindow((ctx) => {
       safeWarn(`render error in ${key}: ${msg}`);
       if (key === "pill") return null;
       const shortMsg = msg ? ` — ${msg.slice(0, 120)}` : "";
-      return renderFallback(`aegis-err-${key}`, `${t("errors.renderFallback")} (${key})${shortMsg}`);
+      return renderFallback(`we-err-${key}`, `${t("errors.renderFallback")} (${key})${shortMsg}`);
     }
   }
 
@@ -199,8 +206,8 @@ module.exports = plugin.defineWindow((ctx) => {
     for (let i = 0; i < attempts.length; i += 1) {
       try {
         const res = attempts[i]
-          ? await Server.RpcAsync("aegis.wallpaper-engine", method, input || {}, attempts[i])
-          : await Server.RpcAsync("aegis.wallpaper-engine", method, input || {});
+          ? await Server.RpcAsync(PLUGIN_ID, method, input || {}, attempts[i])
+          : await Server.RpcAsync(PLUGIN_ID, method, input || {});
         const unwrapped = unwrapRpcResponse(res);
         if (unwrapped.ok && unwrapped.data && typeof unwrapped.data === "object") {
           state.rpcOnline = true;
@@ -230,9 +237,9 @@ module.exports = plugin.defineWindow((ctx) => {
   function buildPresetExportJson() {
     return JSON.stringify(
       {
-        format: "aegis-wallpaper-preset",
+        format: PRESET_FORMAT,
         schemaVersion: 1,
-        name: editors.presetName.Text().trim() || "exported preset",
+        name: editors.presetName.Text().trim() || DEFAULT_EXPORT_PRESET_NAME,
         activeKind: state.config.activeKind === "shader" ? "shader" : undefined,
         shaderPreset: state.config.shaderPreset,
         appearance: state.config.appearance,
@@ -256,7 +263,7 @@ module.exports = plugin.defineWindow((ctx) => {
     if (list && Array.isArray(list.items) && list.items.length > builtInShaderItems.length) {
       mergeLibraryItems(list.items);
     } else if (state.rpcOnline) {
-      // Automatically scan Steam Wallpaper Engine 431960 & custom folders on first sync
+      // Automatically scan Steam Wallpaper Engine library & custom folders on first sync
       const scanned = await rpcCall("scanLibrary", {});
       if (scanned && Array.isArray(scanned.items)) {
         mergeLibraryItems(scanned.items);
@@ -555,7 +562,7 @@ module.exports = plugin.defineWindow((ctx) => {
     savePresetToFile: async () => {
       if (!caps.features.saveFileAs) return;
       try {
-        const ok = await Workspace.SaveFileAsAsync("aegis-wallpaper-preset.json", buildPresetExportJson());
+        const ok = await Workspace.SaveFileAsAsync(PRESET_EXPORT_FILENAME, buildPresetExportJson());
         if (ok) showToast("Preset saved to file", "success");
       } catch (err) {
         showToast(String(err && err.message ? err.message : err), "error");
@@ -619,7 +626,7 @@ module.exports = plugin.defineWindow((ctx) => {
 
   // Register Settings Page
   ctx.AddSettingsPage({
-    id: "wallpaper-engine",
+    id: SETTINGS_PAGE_ID,
     title: t("nav.title"),
     description: t("nav.description"),
     icon: "wallpaper",
@@ -643,16 +650,16 @@ module.exports = plugin.defineWindow((ctx) => {
   function pillText(style, enabled, paused) {
     if (style === "icon") return "";
     if (style === "status") {
-      if (!enabled) return "wp · off";
-      if (paused) return "wp · paused";
-      return "wp · on";
+      if (!enabled) return t("pill.statusOff");
+      if (paused) return t("pill.statusPaused");
+      return t("pill.statusOn");
     }
-    if (!enabled) return "wp off";
-    if (paused) return "wp paused";
-    return "wp";
+    if (!enabled) return t("pill.labelOff");
+    if (paused) return t("pill.labelPaused");
+    return t("pill.label");
   }
 
-  const TITLEBAR_ANCHOR_KEY = "plugin-titlebar-aegis-wallpaper-engine.wp";
+  // Native TitlebarItem anchor key is derived in constants.js from DESKTOP_PLUGIN_ID + TITLEBAR_ITEM_ID.
 
   function openQuickControls() {
     const anchorSpec = {
@@ -680,7 +687,7 @@ module.exports = plugin.defineWindow((ctx) => {
       }
     }
     if (Layout && typeof Layout.OpenSettings === "function") {
-      Layout.OpenSettings("wallpaper-engine");
+      Layout.OpenSettings(SETTINGS_PAGE_ID);
     }
   }
 
@@ -688,7 +695,7 @@ module.exports = plugin.defineWindow((ctx) => {
   // Host natively handles hit-testing, no_window_drag, hover expansion, and popover owner tracking.
   if (typeof ctx.AddTitlebarItem === "function") {
     ctx.AddTitlebarItem({
-      id: "wp",
+      id: TITLEBAR_ITEM_ID,
       alwaysInTitlebar: true,
       show: () => {
         if (!state.config.ui.showTitlebarPill) return null;
@@ -757,7 +764,7 @@ module.exports = plugin.defineWindow((ctx) => {
     id: "open-studio",
     title: t("cmd.openStudio"),
     run: () => {
-      if (Layout && typeof Layout.OpenSettings === "function") Layout.OpenSettings("wallpaper-engine");
+      if (Layout && typeof Layout.OpenSettings === "function") Layout.OpenSettings(SETTINGS_PAGE_ID);
     },
   });
 

@@ -1,4 +1,5 @@
 import { Plugin } from "@opencode/plugin/tui"
+import { COMMAND_PREFIX, DISPLAY_NAME, PLUGIN_ID } from "./core/meta.js"
 import { BUILT_IN_PRESETS, BUILT_IN_SHADERS, createDefaultConfig, type WallpaperConfig } from "./core/schema.js"
 import { renderTuiBanner } from "./core/tui-art.js"
 
@@ -21,7 +22,7 @@ async function callRpc(
       rpc?: { call?: (args: { id: string; method: string; input: Record<string, unknown> }) => Promise<unknown> }
     }
     if (clientAny?.rpc && typeof clientAny.rpc.call === "function") {
-      const res = await clientAny.rpc.call({ id: "aegis.wallpaper-engine", method, input })
+      const res = await clientAny.rpc.call({ id: PLUGIN_ID, method, input })
       if (res && typeof res === "object") {
         const maybeData = (res as { data?: unknown }).data
         const unwrapped = maybeData && typeof maybeData === "object" ? maybeData : res
@@ -36,7 +37,7 @@ async function callRpc(
 }
 
 export default Plugin.define({
-  id: "aegis.wallpaper-engine",
+  id: PLUGIN_ID,
   async setup(context) {
     const [store, updateStore] = context.storage.store<TuiSnapshot>("state", {
       initial: {
@@ -113,7 +114,7 @@ export default Plugin.define({
 
     const openPresetPicker = async () => {
       const chosen = await context.ui.dialog.select<string>({
-        title: "aegis wallpaper preset",
+        title: `${DISPLAY_NAME} Preset`,
         placeholder: "Choose a preset...",
         options: BUILT_IN_PRESETS.map((p) => ({
           title: p.name,
@@ -135,7 +136,7 @@ export default Plugin.define({
 
     // Register Studio Route
     const unregisterRoute = context.ui.router.register({
-      name: "aegis-wallpaper-studio",
+      name: `${COMMAND_PREFIX}-studio`,
       render: () => {
         const c = store.config
         const banner = renderTuiBanner(c.activeKind, c.shaderPreset, c.activeId, 68, 5)
@@ -151,7 +152,7 @@ export default Plugin.define({
             <text>
               {`Library: ${store.totalItems} items  |  Steam roots: ${store.steamRoots}  |  ffmpeg: ${store.ffmpeg ? "READY" : "MISSING"}`}
             </text>
-            <text>{"Commands: /aegis-wallpaper-next  |  /aegis-wallpaper-toggle  |  /aegis-wallpaper-preset"}</text>
+            <text>{`Commands: /${COMMAND_PREFIX}-next  |  /${COMMAND_PREFIX}-toggle  |  /${COMMAND_PREFIX}-preset`}</text>
           </box>
         )
       },
@@ -161,43 +162,43 @@ export default Plugin.define({
     context.keymap.layer(() => ({
       commands: [
         {
-          id: "aegis-wallpaper.studio",
-          title: "Wallpaper Engine: Open Studio",
-          description: "Open aegis wallpaper engine TUI dashboard",
-          group: "aegis wallpaper",
+          id: `${COMMAND_PREFIX}.studio`,
+          title: `${DISPLAY_NAME}: Open Studio`,
+          description: `Open ${DISPLAY_NAME} TUI dashboard`,
+          group: DISPLAY_NAME,
           palette: true,
-          slash: { name: "aegis-wallpaper-studio" },
+          slash: { name: `${COMMAND_PREFIX}-studio` },
           run: () => {
             void refreshFromServer()
-            context.ui.router.navigate({ type: "plugin", name: "aegis-wallpaper-studio" })
+            context.ui.router.navigate({ type: "plugin", name: `${COMMAND_PREFIX}-studio` })
           },
         },
         {
-          id: "aegis-wallpaper.next",
-          title: "Wallpaper Engine: Next Wallpaper",
-          group: "aegis wallpaper",
+          id: `${COMMAND_PREFIX}.next`,
+          title: `${DISPLAY_NAME}: Next Wallpaper`,
+          group: DISPLAY_NAME,
           palette: true,
-          slash: { name: "aegis-wallpaper-next" },
+          slash: { name: `${COMMAND_PREFIX}-next` },
           run: async () => {
             await cycleWallpaper()
           },
         },
         {
-          id: "aegis-wallpaper.toggle",
-          title: "Wallpaper Engine: Toggle On/Off",
-          group: "aegis wallpaper",
+          id: `${COMMAND_PREFIX}.toggle`,
+          title: `${DISPLAY_NAME}: Toggle On/Off`,
+          group: DISPLAY_NAME,
           palette: true,
-          slash: { name: "aegis-wallpaper-toggle" },
+          slash: { name: `${COMMAND_PREFIX}-toggle` },
           run: async () => {
             await toggleEnabled()
           },
         },
         {
-          id: "aegis-wallpaper.preset",
-          title: "Wallpaper Engine: Pick Preset",
-          group: "aegis wallpaper",
+          id: `${COMMAND_PREFIX}.preset`,
+          title: `${DISPLAY_NAME}: Pick Preset`,
+          group: DISPLAY_NAME,
           palette: true,
-          slash: { name: "aegis-wallpaper-preset" },
+          slash: { name: `${COMMAND_PREFIX}-preset` },
           run: async () => {
             await openPresetPicker()
           },
@@ -211,8 +212,8 @@ export default Plugin.define({
       render: () => {
         if (!store.config.ui.tuiStatusBadge) return null
         const label = store.config.enabled
-          ? `WP: ${store.config.shaderPreset} ${Math.round(store.config.appearance.opacity * 100)}%`
-          : "WP: off"
+          ? `Wallpaper: ${store.config.shaderPreset} ${Math.round(store.config.appearance.opacity * 100)}%`
+          : "Wallpaper: off"
         return <text>{label}</text>
       },
     })

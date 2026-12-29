@@ -1,4 +1,4 @@
-# Test ve Doğrulama Kayıtları — `aegis-wallpaper-engine`
+# Test ve Doğrulama Kayıtları — `WallpaperEngineForOpenCode`
 
 ## Ortam
 
@@ -33,7 +33,7 @@
 
 - `App.Route().path` → `App.Route().kind === "settings"` (`gui/shader-bridge.js`)
 - `Theme.Resolve("text-accent")` kaldırıldı, yalnızca `"accent"` kullanıldı (`gui/shader-bridge.js`)
-- `ctx.AddTitlebarItem({ render })` → `ctx.AddSlot({ id: "titlebar-pill", at: "titlebar.end", render })` + `Popover.Toggle({ anchorKey: "aegis-wp-pill" })` (`gui/init.js`)
+- `ctx.AddTitlebarItem({ render })` → `ctx.AddSlot({ id: "titlebar-pill", at: "titlebar.end", render })` + `Popover.Toggle({ anchorKey: "wp-pill" })` (`gui/init.js`)
 - `Toast.Show` için yalnızca geçerli `ToastVariant` (`default|success|error|loading`) haritalaması (`gui/init.js`)
 - Tüm `ui.field` bileşenleri `ctx.CreateEditor("")` ile yerel host editörlerine bağlandı ve `editorsVersion()` `view.Memo` anahtarına eklendi (`gui/init.js`, `gui/settings-ui.js`)
 - `ui.tabs` ve `ui.segmented` öğeleri `{ id, label }` biçimine çevrildi; `ui.segmented`'a `showLabels: true` eklendi (`gui/settings-ui.js`)
@@ -42,10 +42,10 @@
 
 ## Canlı Host Doğrulaması (`opencode v2.7.0`)
 
-- **Kurulum:** `%USERPROFILE%\.config\opencode\plugins\aegis-wallpaper-engine` -> `<repo-root>` dizin junction'ı (`opencode.json` değiştirilmedi; alınan geçici yedek SHA-256 doğrulamasından sonra temizlendi).
-- **`opencode plugin list`:** `aegis.wallpaper-engine | local` aktif.
+- **Kurulum:** `%USERPROFILE%\.config\opencode\plugins\WallpaperEngineForOpenCode` -> `<repo-root>` dizin junction'ı (`opencode.json` değiştirilmedi; alınan geçici yedek SHA-256 doğrulamasından sonra temizlendi).
+- **`opencode plugin list`:** `wallpaper-engine-for-opencode | local` aktif.
 - **`opencode api GET /api/plugin`:** `status: "active"`, `features: { server: true, tui: true, rpc: true, gui: true }`.
-- **`opencode api GET /api/command`:** `aegis-wallpaper` komutu kayıtlı.
+- **`opencode api GET /api/command`:** `wallpaper-engine` komutu kayıtlı.
 - **Canlı RPC testleri (`{"input":{...}}` → `{"output":{...}}`):**
   - `scanLibrary`: **236 gerçek duvar kâğıdı** (`7` GPU shader, `30` Steam WE video, `199` Steam WE scene/web önizleme) — Steam kökleri: `<steam-root-1>`, `<steam-root-2>`.
   - `getState`: `enabled=true`, `steamFound=true`, `steamRoots=2`, `ffmpeg=true`, `total=236`.
@@ -54,7 +54,7 @@
   - `readAssetBase64` (`we-ws:1081733658`, `preview: true`): `ok=true`, `mime=image/jpeg`, `bytes=25914`.
   - `selectWallpaper`: `shader:matrix` → `shader:aurora` (`ok=true`).
   - `readVideoFrame` (`we-ws:1106929017 | Computer Pixel Art`): `pending=true` → 2 sn sonra `seq=19`, `mime=image/jpeg`, `b64Len=46876` → `stopVideo` `ok=true`.
-  - `exportPreset`: `ok=true`, `aegis-wallpaper-preset` zarfı doğrulandı.
+  - `exportPreset`: `ok=true`, `wallpaper-engine-for-opencode-preset` zarfı doğrulandı.
 - **Doğrulama sırasında yakalanıp düzeltilen gerçek hatalar:**
   1. HTTP RPC kabuğu `{"input":{...}}` → `{"output":{...}}` biçiminde çalışıyor (`gui/init.js`, `gui/shader-bridge.js`, `src/tui.tsx` ve `OPENCODE_V2_INTERNALS.md` güncellendi).
   2. Windows'ta Steam yolu `HKCU\Software\Valve\Steam\SteamPath` üzerinden dinamik çözülmeli (`src/core/wallpaper-scanner.ts` güncellendi).
@@ -63,7 +63,7 @@
 ## OpenCode Desktop Doğrulaması
 
 - İlk tur: `opencode-desktop.exe --plugin-dir ...\gui` (`PID 52244`, RTX 5070 Ti DX12) 8+ sn kararlı, 0 JS / 0 WGSL hatası.
-- İkinci tur (tüm API düzeltmeleri sonrası): `opencode-desktop.exe --plugin-dir ...\gui` (`PID 25108`, RTX 5070 Ti DX12) 8+ sn kararlı; `stderr` çıktısında `aegis-wallpaper-engine` veya `wallpaper.wgsl` kaynaklı **0 JS / 0 WGSL / 0 Naga / 0 DX12 / 0 prop uyarısı veya hatası** görüldü.
+- İkinci tur (tüm API düzeltmeleri sonrası): `opencode-desktop.exe --plugin-dir ...\gui` (`PID 25108`, RTX 5070 Ti DX12) 8+ sn kararlı; `stderr` çıktısında `WallpaperEngineForOpenCode` veya `wallpaper.wgsl` kaynaklı **0 JS / 0 WGSL / 0 Naga / 0 DX12 / 0 prop uyarısı veya hatası** görüldü.
 
 ## Üçüncü Tur Kök Neden Düzeltmeleri & Kapsamlı Özelleştirme (2026-12-29)
 
@@ -82,7 +82,7 @@
    - `bunx tsc --noEmit`: çıkış `0`.
    - `bun test`: **31/31 geçti** (528 `expect()`, 8 dosya) — sahte `@opencode/plugin` + `@opencode/ui` ile tüm 5 ayar sekmesi, `titlebar-pill` tıklaması (`Popover.Toggle`), `quickPopover` kartı ve TS/CJS 64-float uniform eşliği dahil.
    - `npm pack --dry-run`: çıkış `0` (33 dosya, 65.4 kB sıkıştırılmış / 264.8 kB açık).
-   - Canlı RPC (`opencode v2.7.0`): `aegis.wallpaper-engine` `active`, `getState` (`presets=8`), `updateSettings` yeni alan gidiş-dönüşü ve geri yükleme başarılı, `scanLibrary` `count=236`.
+   - Canlı RPC (`opencode v2.7.0`): `wallpaper-engine-for-opencode` `active`, `getState` (`presets=8`), `updateSettings` yeni alan gidiş-dönüşü ve geri yükleme başarılı, `scanLibrary` `count=236`.
    - Statik marka taraması (`\b(Aegis|AEGIS)\b`): 0 eşleşme.
 
 ## Dördüncü Tur Kök Neden Düzeltmeleri (2026-12-29)
@@ -92,7 +92,7 @@
    - `unwrapRpcResponse(res)` eklendi (`res.json`, `JSON.parse(res.text)`, `res.body`, `.output`), `state.lastRpcError` izlendi, status `0`/`404` için `{ server: "local" }` ile tek seferlik yeniden deneme ve ilk yüklemede otomatik `scanLibrary` tetiklemesi eklendi.
    - Hata mesajları sabit İngilizce dizeden `errors.rpcOffline` (TR/EN) çevirisine ve gerçek hata detayına bağlandı; Diagnostik RPC satırı son hatayı gösteriyor.
 2. **Sağ üst `wp` butonu tepkisizdi (`gui/init.js`, `gui/quick-popover.js`):**
-   - Özel `AddSlot("titlebar.end")` butonu yerine Desktop'ın yerel **`ctx.AddTitlebarItem({ id: "wp", alwaysInTitlebar: true, show, run })`** API'sine geçildi; `anchorKey`/`triggerKey` olarak host'un ürettiği `"plugin-titlebar-aegis-wallpaper-engine.wp"` kullanıldı (`Popover.Open` ve `Layout.OpenSettings` geri dönüşlü) ve açıklayıcı `pill.tooltip` eklendi.
+   - Özel `AddSlot("titlebar.end")` butonu yerine Desktop'ın yerel **`ctx.AddTitlebarItem({ id: "wp", alwaysInTitlebar: true, show, run })`** API'sine geçildi; `anchorKey`/`triggerKey` olarak host'un ürettiği `"plugin-titlebar-wallpaper-engine-for-opencode.wp"` kullanıldı (`Popover.Open` ve `Layout.OpenSettings` geri dönüşlü) ve açıklayıcı `pill.tooltip` eklendi.
    - `quick-popover.js` kökü `ui.frame` yerine resmî popover kartlarıyla uyumlu `ui.col` (`role: "dialog"`, `w: 324`, `fill: "surface-1"`, `shadow: "floating"`) olarak güncellendi.
 3. **Yatay, dikey (`1080x1920`) ve HiDPI (`2560x1600 @ 1.5x`) monitörlerde akıllı boyutlandırma (`gui/shaders/wallpaper.wgsl`):**
    - `awe_vp_size()` ile fiziksel `u_rune.pixel_size` (fallback `u_rune.size`) ve `dpr = max(u_rune.scale, 1.0)` kullanıldı.
@@ -100,9 +100,9 @@
    - 7 prosedürel shader (`awe_iso_transform`), maske SDF şekilleri ve `blur_px`/CRT/grain DPR duyarlı hâle getirildi.
 4. **Dördüncü tur doğrulama kanıtları:**
    - `bunx tsc --noEmit`: çıkış `0`.
-   - `bun test`: **32/32 geçti** (549 `expect()`, 8 dosya, 387 ms) — `compat.unwrapRpcResponse`, yerel `ctx.AddTitlebarItem` (`plugin-titlebar-aegis-wallpaper-engine.wp`), `ui.col` popover kartı, `awe_vp_size` / `awe_iso_transform` / `u_rune.pixel_size` / `u_rune.scale` WGSL kontrolleri dahil.
+   - `bun test`: **32/32 geçti** (549 `expect()`, 8 dosya, 387 ms) — `compat.unwrapRpcResponse`, yerel `ctx.AddTitlebarItem` (`plugin-titlebar-wallpaper-engine-for-opencode.wp`), `ui.col` popover kartı, `awe_vp_size` / `awe_iso_transform` / `u_rune.pixel_size` / `u_rune.scale` WGSL kontrolleri dahil.
    - `npm pack --dry-run`: çıkış `0` (33 dosya, 68.1 kB sıkıştırılmış / 272.5 kB açık).
-   - `opencode api GET /api/plugin`: `aegis.wallpaper-engine` → `active` (`server: true, tui: true, rpc: true, gui: true`).
+   - `opencode api GET /api/plugin`: `wallpaper-engine-for-opencode` → `active` (`server: true, tui: true, rpc: true, gui: true`).
    - Statik marka taraması (`\b(Aegis|AEGIS)\b`): 0 kullanıcı yüzeyi eşleşmesi (yalnızca test assertion'ları ve doküman notu).
 
 ## Beşinci Tur: 250ms Watchdog Donması & Küçük Önizleme (Thumbnail) Sistemi (2026-12-29)
@@ -120,7 +120,7 @@
    - `bun test`: **35/35 geçti** (568 `expect()`, 8 dosya, 515 ms) — `base64ToBytesAsync` pure-JS yielding testi, `thumb-cache` concurrency/LRU/release testi ve `readAssetBase64(thumb: true)` testi dahil.
    - `npm pack --dry-run`: çıkış `0` (34 dosya, 73.6 kB sıkıştırılmış / 294.3 kB açık).
    - Canlı RPC duman testi (`readAssetBase64` `we-ws:1081733658`, `thumb: true`, `maxWidth: 160`): `ok: true`, `mime: "image/jpeg"`, **`sizeBytes: 2206`** (önceden `25914` B — **11.7× daha küçük**).
-   - `opencode api GET /api/plugin`: `aegis.wallpaper-engine` → `active` (`server`, `tui`, `rpc`, `gui`: `true`).
+   - `opencode api GET /api/plugin`: `wallpaper-engine-for-opencode` → `active` (`server`, `tui`, `rpc`, `gui`: `true`).
    - Statik marka taraması (`\b(Aegis|AEGIS)\b`): 0 kullanıcı yüzeyi eşleşmesi.
 
 ## Altıncı Tur: Gerçek 4K `scene.pkg` Çıkarıcı & Kare/Bulanık Görünüm Kök Neden Düzeltmesi (2026-12-29)
@@ -158,12 +158,12 @@
    - `bunx tsc --noEmit`: çıkış `0`.
    - `bun test`: **37/37 geçti** (580 `expect()`, 9 dosya, 498 ms).
    - `npm pack --dry-run`: çıkış `0` (35 dosya, 79.1 kB sıkıştırılmış / 313.4 kB açık).
-   - `opencode api GET /api/plugin`: `aegis.wallpaper-engine` → `active` (`server`, `tui`, `rpc`, `gui`: `true`).
-   - `opencode api POST /api/rpc/aegis.wallpaper-engine/getState`: canlı yanıt `ok`.
+   - `opencode api GET /api/plugin`: `wallpaper-engine-for-opencode` → `active` (`server`, `tui`, `rpc`, `gui`: `true`).
+   - `opencode api POST /api/rpc/wallpaper-engine-for-opencode/getState`: canlı yanıt `ok`.
 
 ## Sekizinci Tur: Sonraki Sayfa Hatası, Canlı Video Oynatma & Görsel Konumlandırma Kontrolleri (2026-12-29)
 
-1. **`Sonraki` (Next Page) hatası (`"aegis wallpaper arayüzü geçici olarak çizilemedi (studio)"`):**
+1. **`Sonraki` (Next Page) hatası (`"Wallpaper Engine For OpenCode arayüzü geçici olarak çizilemedi (studio)"`):**
    - `thumb-cache.js` içinde `setVisibleItems()`, `renderLibraryTab()` sırasında senkron olarak `pump()` → `Server.RpcAsync(...)` başlatıyordu (Sayfa 1 zaten önbellekte olduğu için tetiklenmiyor, Sayfa 2'de önbelleksiz öğelerde render-purity hatasına düşebiliyordu). Ayrıca `CARD_IDLE`/`CARD_ACTIVE` üzerinde `ui.frame` `wrap: true` bulunuyordu.
    - **Düzeltme:** `pump()` ve `bump()` tamamen `scheduleDelay(0, ...)` ile render döngüsü dışına taşındı; `CARD_IDLE`/`CARD_ACTIVE` `wrap: true` kaldırıldı; `renderThumbnail()` yerel `try/catch` ile korundu; `safeRender()` hata oluşursa kısa hata mesajını gösterir.
 2. **Hareketli (`we-video` / `video`) duvar kâğıtları oynatılmıyordu:**
@@ -177,7 +177,7 @@
    - `bunx tsc --noEmit`: çıkış `0`.
    - `bun test`: **37/37 geçti** (593 `expect()`, 9 dosya, 490 ms) — `thumb-cache` deferred-pump render-purity kontrolü dahil.
    - `npm pack --dry-run`: çıkış `0` (35 dosya, 80.5 kB sıkıştırılmış / 321.0 kB açık).
-   - `opencode api GET /api/plugin`: `aegis.wallpaper-engine` → `active` (`server`, `tui`, `rpc`, `gui`: `true`).
+   - `opencode api GET /api/plugin`: `wallpaper-engine-for-opencode` → `active` (`server`, `tui`, `rpc`, `gui`: `true`).
    - Gerçek 236 öğelik kütüphanenin 20 sayfasının tamamı (`0..19`) tek tek simüle edildi: 0 hata.
 
 ## Dokuzuncu Tur: `shrink must be a boolean` Düzeltmesi & Video Geri Dönüş Yolu (2026-12-30)
@@ -228,9 +228,9 @@
    - `bunx tsc --noEmit`: çıkış `0`.
    - `bun test`: **40/40 geçti** (608 `expect()`, 9 dosya, 477 ms).
    - `npm pack --dry-run`: çıkış `0` (35 dosya, 84.6 kB sıkıştırılmış / 337.0 kB açık).
-   - `opencode api GET /api/plugin`: `aegis.wallpaper-engine` → `active` (`server`, `tui`, `rpc`, `gui`: `true`).
+   - `opencode api GET /api/plugin`: `wallpaper-engine-for-opencode` → `active` (`server`, `tui`, `rpc`, `gui`: `true`).
 
 ## Headless / Manuel Kontrol Gerektiren Noktalar
 
 - Desktop'ın normal (bayraksız) açılışında ilk kez `shaders` ve `server-rpc` yetki onayı sorarsa kullanıcı tarafından **Settings > Extensions > Plugins** üzerinden onaylanmalıdır.
-- Canlı TUI arayüzünde `/aegis-wallpaper-studio` görsel hizalaması ve Desktop'ta 7 shader + slider/popover görsel akıcılığı manuel gözle kontrol edilmelidir.
+- Canlı TUI arayüzünde `/wallpaper-studio` görsel hizalaması ve Desktop'ta 7 shader + slider/popover görsel akıcılığı manuel gözle kontrol edilmelidir.

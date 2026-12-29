@@ -1,5 +1,5 @@
-id = "aegis-wallpaper-engine"
-name = "aegis wallpaper engine"
+id = "wallpaper-engine-for-opencode"
+name = "Wallpaper Engine For OpenCode"
 version = "0.0.1"
 contract = "1.22"
 description = "GPU-accelerated wallpapers, live WGSL shaders, liquid glass, shapes, Steam Wallpaper Engine library, and presets for OpenCode Desktop."
@@ -24,9 +24,9 @@ scope = "global"
 [[settings_search]]
 id = "we-enabled"
 page = "wallpaper-engine"
-title = "aegis wallpaper engine"
+title = "Wallpaper Engine For OpenCode"
 description = "Enable GPU wallpapers, live WGSL shaders, and liquid glass."
-keywords = "wallpaper background shader glass liquid aurora matrix nebula aegis"
+keywords = "wallpaper background shader glass liquid aurora matrix nebula opencode"
 
 [[settings_search]]
 id = "we-glass"

@@ -1,6 +1,8 @@
 // Defensive runtime feature detection and cooperative timer helpers
 // so future OpenCode Desktop updates degrade gracefully without busy loops.
 
+const { APP_NAME } = require("./constants");
+
 function safeGetService(ctx, name) {
   try {
     if (!ctx || typeof ctx.GetService !== "function") return null;
@@ -142,7 +144,7 @@ function safeWarn(message) {
   const run = () => {
     try {
       if (typeof console !== "undefined" && typeof console.warn === "function") {
-        console.warn(`[aegis-wallpaper-engine] ${text}`);
+        console.warn(`[${APP_NAME}] ${text}`);
       }
     } catch (_err) {
       // ignore

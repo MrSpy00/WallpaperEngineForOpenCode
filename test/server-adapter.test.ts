@@ -8,7 +8,7 @@ import { WallpaperEngineService } from "../src/core/service.js"
 const tempDirs: string[] = []
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aegis-wp-srv-"))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wefo-srv-"))
   tempDirs.push(dir)
   return dir
 }
@@ -49,7 +49,10 @@ describe("WallpaperEngineService", () => {
     const deleted = service.deletePreset(saved.preset!.id)
     expect(deleted.ok).toBe(true)
 
-    expect(service.formatStatusSummary()).toContain("aegis wallpaper engine")
+    expect(service.formatStatusSummary()).toContain("Wallpaper Engine For OpenCode")
+    expect(init.capabilities.version).toBe(
+      (JSON.parse(fs.readFileSync(path.join(import.meta.dir, "..", "package.json"), "utf8")) as { version: string }).version,
+    )
     service.dispose()
   })
 

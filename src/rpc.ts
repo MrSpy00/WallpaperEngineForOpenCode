@@ -1,4 +1,5 @@
 import { Rpc } from "@opencode/plugin/rpc"
+import { PLUGIN_ID } from "./core/meta.js"
 
 const ANY_OBJECT = {
   type: "object",
@@ -11,7 +12,7 @@ const EMPTY_OBJECT = {
 } as const
 
 export const WallpaperRpc = Rpc.define({
-  id: "aegis.wallpaper-engine",
+  id: PLUGIN_ID,
   methods: {
     getState: {
       input: EMPTY_OBJECT,

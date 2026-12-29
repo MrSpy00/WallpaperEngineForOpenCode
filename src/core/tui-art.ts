@@ -1,3 +1,4 @@
+import { APP_NAME, DISPLAY_NAME } from "./meta.js"
 import type { ShaderPresetId, WallpaperSourceKind } from "./schema.js"
 
 const SHADER_PATTERNS: Record<ShaderPresetId, readonly string[]> = {
@@ -24,7 +25,9 @@ export function renderTuiBanner(
     : SHADER_PATTERNS.silk
 
   const lines: string[] = []
-  const label = ` aegis wallpaper  |  ${title.slice(0, safeW - 28)}  |  ${kind.toUpperCase()} `
+  const brandLabel = safeW >= 62 ? DISPLAY_NAME : APP_NAME
+  const titleBudget = Math.max(8, safeW - brandLabel.length - kind.length - 12)
+  const label = ` ${brandLabel}  |  ${title.slice(0, titleBudget)}  |  ${kind.toUpperCase()} `
   const innerW = safeW - 2
   const topBorder = `╭${"─".repeat(innerW)}╮`
   const bottomBorder = `╰${"─".repeat(innerW)}╯`

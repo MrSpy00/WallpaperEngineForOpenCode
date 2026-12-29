@@ -2,7 +2,7 @@
 // Uses native off-thread `Images.Load("data:...", { maxSize })` for static images & previews so
 // JS never runs multi-megabyte base64 loops (eliminating Desktop's 250ms watchdog crash).
 
-const { packUniforms, base64ToBytesAsync } = require("./constants");
+const { PLUGIN_ID, packUniforms, base64ToBytesAsync } = require("./constants");
 const { scheduleInterval, unwrapRpcResponse, yieldToHost } = require("./compat");
 
 function createShaderBridge(caps, getConfig, onStatusChange) {
@@ -439,7 +439,7 @@ function createShaderBridge(caps, getConfig, onStatusChange) {
     if (!f.rpc || disposed || gen !== loadGen) return false;
     try {
       const maxWidth = (getConfig().performance && getConfig().performance.maxImageDimension) || 1920;
-      const res = await Server.RpcAsync("aegis.wallpaper-engine", "readAssetBase64", {
+      const res = await Server.RpcAsync(PLUGIN_ID, "readAssetBase64", {
         id: item.id,
         preview: Boolean(preferPreview),
         maxWidth,
@@ -545,7 +545,7 @@ function createShaderBridge(caps, getConfig, onStatusChange) {
     videoSeq = 0;
     if (f.rpc) {
       try {
-        Server.RpcAsync("aegis.wallpaper-engine", "stopVideo", {}).catch(() => {});
+        Server.RpcAsync(PLUGIN_ID, "stopVideo", {}).catch(() => {});
       } catch (_err) {
         // ignore
       }
@@ -589,7 +589,7 @@ function createShaderBridge(caps, getConfig, onStatusChange) {
       const activeId = videoItemId;
       void (async () => {
         try {
-          const res = await Server.RpcAsync("aegis.wallpaper-engine", "readVideoFrame", {
+          const res = await Server.RpcAsync(PLUGIN_ID, "readVideoFrame", {
             id: activeId,
             lastSeq: videoSeq,
           });

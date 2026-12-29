@@ -1,4 +1,4 @@
-# Uygulama Planı — `aegis-wallpaper-engine`
+# Uygulama Planı — `WallpaperEngineForOpenCode`
 
 - [x] `OPENCODE_V2_INTERNALS.md` oluştur ve kök `AGENTS.md` referanslarına bağla
 - [x] Proje iskeleti ve temel dokümanlar (`package.json`, `tsconfig.json`, `AGENTS.md`, `README.md`, `docs/*`)

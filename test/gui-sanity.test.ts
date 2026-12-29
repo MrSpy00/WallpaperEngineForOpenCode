@@ -4,7 +4,8 @@ import fs from "node:fs"
 import Module from "node:module"
 import path from "node:path"
 
-const GUI_DIR = path.resolve(import.meta.dir, "../gui")
+const ROOT = path.resolve(import.meta.dir, "..")
+const GUI_DIR = path.resolve(ROOT, "gui")
 const JS_FILES = ["compat.js", "constants.js", "shader-bridge.js", "thumb-cache.js", "settings-ui.js", "quick-popover.js", "init.js"]
 
 const VALID_FONT_WEIGHTS = new Set(["regular", "medium", "semibold", "bold"])
@@ -132,17 +133,39 @@ function assertBoolProps(props: Record<string, unknown>, where: string) {
 }
 
 describe("gui sanity", () => {
-  test("plugin.toml follows OpenCode Desktop Contract 1.22 rules and lowercase aegis branding", () => {
+  test("plugin.toml follows OpenCode Desktop Contract 1.22 rules and Wallpaper Engine For OpenCode branding", () => {
     const toml = fs.readFileSync(path.join(GUI_DIR, "plugin.toml"), "utf8")
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")) as { name: string; version: string }
+    const guiConst = require(path.join(GUI_DIR, "constants.js")) as Record<string, string>
     const idMatch = /^id\s*=\s*"([^"]+)"/m.exec(toml)
+    const verMatch = /^version\s*=\s*"([^"]+)"/m.exec(toml)
     expect(idMatch).not.toBeNull()
     expect(idMatch![1]).toMatch(/^[a-z0-9-]+$/)
-    expect(toml).toContain('name = "aegis wallpaper engine"')
+    expect(idMatch![1]).toBe(guiConst.DESKTOP_PLUGIN_ID)
+    expect(pkg.name).toBe(guiConst.PLUGIN_ID)
+    expect(verMatch?.[1]).toBe(pkg.version)
+    expect(toml).toContain(`name = "${guiConst.DISPLAY_NAME}"`)
     expect(toml).toContain('contract = "1.22"')
     expect(toml).toContain('"shaders"')
     expect(toml).toContain('"server-rpc"')
     expect(toml).toContain('entry = "init.js"')
     expect(toml).toContain('id = "we-geometry"')
+    expect(toml).not.toMatch(/aegis[-_. ]?wallpaper/i)
+  })
+
+  test("gui/constants.js matches src/core/meta.ts with zero drift", async () => {
+    const meta = await import("../src/core/meta.js")
+    const guiConst = require(path.join(GUI_DIR, "constants.js")) as Record<string, unknown>
+    expect(guiConst.APP_NAME).toBe(meta.APP_NAME)
+    expect(guiConst.DISPLAY_NAME).toBe(meta.DISPLAY_NAME)
+    expect(guiConst.PLUGIN_ID).toBe(meta.PLUGIN_ID)
+    expect(guiConst.DESKTOP_PLUGIN_ID).toBe(meta.DESKTOP_PLUGIN_ID)
+    expect(guiConst.SETTINGS_PAGE_ID).toBe(meta.SETTINGS_PAGE_ID)
+    expect(guiConst.TITLEBAR_ITEM_ID).toBe(meta.TITLEBAR_ITEM_ID)
+    expect(guiConst.PRESET_FORMAT).toBe(meta.PRESET_FORMAT)
+    expect(guiConst.PRESET_EXPORT_FILENAME).toBe(meta.PRESET_EXPORT_FILENAME)
+    expect(guiConst.STEAM_APP_ID).toBe(meta.STEAM_APP_ID)
+    expect(guiConst.TITLEBAR_ANCHOR_KEY).toBe(`plugin-titlebar-${meta.DESKTOP_PLUGIN_ID}.${meta.TITLEBAR_ITEM_ID}`)
   })
 
   test("all GUI JS files parse cleanly with node --check", () => {
@@ -156,17 +179,17 @@ describe("gui sanity", () => {
     }
   })
 
-  test("locales en.json and tr.json match keys and use all-lowercase aegis", () => {
+  test("locales en.json and tr.json match keys and use Wallpaper Engine For OpenCode branding", () => {
     const enRaw = fs.readFileSync(path.join(GUI_DIR, "locales/en.json"), "utf8")
     const trRaw = fs.readFileSync(path.join(GUI_DIR, "locales/tr.json"), "utf8")
-    expect(enRaw).not.toMatch(/\b(Aegis|AEGIS)\b/)
-    expect(trRaw).not.toMatch(/\b(Aegis|AEGIS)\b/)
+    expect(enRaw).not.toMatch(/aegis[-_. ]?wallpaper/i)
+    expect(trRaw).not.toMatch(/aegis[-_. ]?wallpaper/i)
     const en = JSON.parse(enRaw) as Record<string, string>
     const tr = JSON.parse(trRaw) as Record<string, string>
     expect(Object.keys(en).sort()).toEqual(Object.keys(tr).sort())
     expect(Object.keys(en).length).toBeGreaterThan(100)
-    expect(en["nav.brandTitle"]).toBe("aegis wallpaper")
-    expect(tr["nav.brandTitle"]).toBe("aegis wallpaper")
+    expect(en["nav.brandTitle"]).toBe("Wallpaper Engine For OpenCode")
+    expect(tr["nav.brandTitle"]).toBe("Wallpaper Engine For OpenCode")
   })
 
   test("all SVG icons exist and contain clean vector XML", () => {
@@ -205,14 +228,14 @@ describe("gui sanity", () => {
   test("enforces strict Contract 1.22/1.23 static invariants across gui/*.js", () => {
     const combined = JS_FILES.map((f) => fs.readFileSync(path.join(GUI_DIR, f), "utf8")).join("\n")
 
-    expect(combined).not.toMatch(/\b(Aegis|AEGIS)\b/)
+    expect(combined).not.toMatch(/aegis[-_. ]?wallpaper/i)
     expect(combined).not.toMatch(/weight\s*:\s*[^,\n}]*"normal"/)
     expect(combined).not.toMatch(/Toast\.Show\(\{[^}]*variant:\s*"(info|warning)"/)
     expect(combined).not.toContain('"text-danger"')
     expect(combined).not.toContain('"text-accent"')
     expect(combined).toContain("AddTitlebarItem(")
     expect(combined).toContain("unwrapRpcResponse")
-    expect(combined).toContain("plugin-titlebar-aegis-wallpaper-engine.wp")
+    expect(combined).toContain("plugin-titlebar-${DESKTOP_PLUGIN_ID}.${TITLEBAR_ITEM_ID}")
     expect(combined).not.toMatch(/App\.Route\(\)[^;]*\.path\b/)
     expect(combined).toContain('r.kind === "settings"')
     // Ensure cooperative task.* helpers are used instead of bare setInterval/setTimeout in init & bridge
@@ -644,7 +667,7 @@ describe("gui sanity", () => {
       setupFn(ctx)
 
       expect(registered.titlebarItem).toBeDefined()
-      expect(registered.titlebarItem!.id).toBe("wp")
+      expect(registered.titlebarItem!.id).toBe("wallpaper")
       expect(registered.titlebarItem!.alwaysInTitlebar).toBe(true)
       expect(registered.popover).toBeDefined()
       expect(registered.page).toBeDefined()
@@ -652,15 +675,15 @@ describe("gui sanity", () => {
       // 1. Native TitlebarItem pill -> show() returns metadata & run() calls Popover.Toggle with host key
       const pillShow = registered.titlebarItem!.show()
       expect(pillShow).not.toBeNull()
-      expect(pillShow!.label).toBe("wp")
+      expect(pillShow!.label).toBe(tr["pill.label"])
       expect(pillShow!.title).toBe(tr["pill.tooltip"])
       expect(pillShow!.icon).toBe("wallpaper")
       expect(pillShow!.pressed).toBe(false)
       registered.titlebarItem!.run()
       expect(popoverCalls.length).toBe(1)
       expect(popoverCalls[0].op).toBe("Toggle")
-      expect(popoverCalls[0].spec?.anchorKey).toBe("plugin-titlebar-aegis-wallpaper-engine.wp")
-      expect(popoverCalls[0].spec?.triggerKey).toBe("plugin-titlebar-aegis-wallpaper-engine.wp")
+      expect(popoverCalls[0].spec?.anchorKey).toBe("plugin-titlebar-wallpaper-engine-for-opencode.wallpaper")
+      expect(popoverCalls[0].spec?.triggerKey).toBe("plugin-titlebar-wallpaper-engine-for-opencode.wallpaper")
 
       // 2. Popover card must use ui.col root with role dialog, explicit width, fill, border, and floating shadow
       const popTree = registered.popover!.render(view)

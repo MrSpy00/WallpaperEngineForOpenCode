@@ -1,4 +1,5 @@
 import { Plugin } from "@opencode/plugin"
+import { COMMAND_NAME, DISPLAY_NAME, PLUGIN_ID } from "./core/meta.js"
 import { WallpaperEngineService } from "./core/service.js"
 import { BUILT_IN_SHADERS } from "./core/schema.js"
 import { WallpaperRpc } from "./rpc.js"
@@ -19,7 +20,7 @@ function extractCommandArgs(prompt: unknown): string {
 }
 
 export default Plugin.define({
-  id: "aegis.wallpaper-engine",
+  id: PLUGIN_ID,
   async setup(ctx) {
     let emitState: ((payload: Record<string, unknown>) => void) | undefined
     let emitLibrary: ((payload: Record<string, unknown>) => void) | undefined
@@ -122,8 +123,8 @@ export default Plugin.define({
 
     const commandReg = await ctx.command.transform((editor) => {
       editor.add({
-        name: "aegis-wallpaper",
-        description: "Manage aegis wallpaper engine (status | toggle | on | off | next | scan | shader <id> | preset <id>).",
+        name: COMMAND_NAME,
+        description: `Manage ${DISPLAY_NAME} (status | toggle | on | off | next | scan | shader <id> | preset <id>).`,
         execute: async ({ prompt }) => {
           const raw = extractCommandArgs(prompt)
           const [action = "status", arg = ""] = raw.split(/\s+/)

@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
+import { STEAM_APP_ID } from "./meta.js"
 import { getBuiltInShaderItems, type WallpaperItem, type WallpaperSourceKind } from "./schema.js"
 
 export const IMAGE_EXTENSIONS = new Set([
@@ -414,7 +415,7 @@ export function scanAllWallpapers(options: ScanOptions = {}): ScanResult {
   }
 
   for (const root of steamRoots) {
-    const workshopDir = path.join(root, "steamapps", "workshop", "content", "431960")
+    const workshopDir = path.join(root, "steamapps", "workshop", "content", STEAM_APP_ID)
     scanWallpaperEngineProjectsDir(workshopDir, "steam-workshop", seenIds, items)
 
     const defaultDir = path.join(root, "steamapps", "common", "wallpaper_engine", "projects", "defaultprojects")

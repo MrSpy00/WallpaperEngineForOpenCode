@@ -1,4 +1,16 @@
-// Shared standalone defaults, shaders, presets, and uniform packer for OpenCode Desktop (CommonJS).
+// Shared standalone constants, defaults, shaders, presets, and uniform packer for OpenCode Desktop (CommonJS).
+
+const APP_NAME = "WallpaperEngineForOpenCode";
+const DISPLAY_NAME = "Wallpaper Engine For OpenCode";
+const PLUGIN_ID = "wallpaper-engine-for-opencode";
+const DESKTOP_PLUGIN_ID = "wallpaper-engine-for-opencode";
+const SETTINGS_PAGE_ID = "wallpaper-engine";
+const TITLEBAR_ITEM_ID = "wallpaper";
+const TITLEBAR_ANCHOR_KEY = `plugin-titlebar-${DESKTOP_PLUGIN_ID}.${TITLEBAR_ITEM_ID}`;
+const PRESET_FORMAT = "wallpaper-engine-for-opencode-preset";
+const PRESET_EXPORT_FILENAME = "wallpaper-engine-for-opencode-preset.json";
+const DEFAULT_EXPORT_PRESET_NAME = `${DISPLAY_NAME} Preset`;
+const STEAM_APP_ID = "431960";
 
 const BUILT_IN_SHADERS = [
   { id: "aurora", index: 0, name: "Aurora", accent: "#38bdf8" },
@@ -58,8 +70,8 @@ const MASK_SHAPE_INDEX = {
 
 const BUILT_IN_PRESETS = [
   {
-    id: "aegis-obsidian-glass",
-    name: "aegis obsidian glass",
+    id: "obsidian-glass",
+    name: "Obsidian Glass",
     builtIn: true,
     activeKind: "shader",
     shaderPreset: "aurora",
@@ -492,6 +504,17 @@ async function base64ToBytesAsync(b64, yieldFn, chunkGroups) {
 }
 
 module.exports = {
+  APP_NAME,
+  DISPLAY_NAME,
+  PLUGIN_ID,
+  DESKTOP_PLUGIN_ID,
+  SETTINGS_PAGE_ID,
+  TITLEBAR_ITEM_ID,
+  TITLEBAR_ANCHOR_KEY,
+  PRESET_FORMAT,
+  PRESET_EXPORT_FILENAME,
+  DEFAULT_EXPORT_PRESET_NAME,
+  STEAM_APP_ID,
   BUILT_IN_SHADERS,
   BUILT_IN_PRESETS,
   SHADER_INDEX,
