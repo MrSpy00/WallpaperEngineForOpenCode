@@ -1,0 +1,64 @@
+id = "aegis-wallpaper-engine"
+name = "aegis wallpaper engine"
+version = "0.0.1"
+contract = "1.22"
+description = "GPU-accelerated wallpapers, live WGSL shaders, liquid glass, shapes, Steam Wallpaper Engine library, and presets for OpenCode Desktop."
+entry = "init.js"
+capabilities = ["shaders", "server-rpc"]
+authors = ["mrSpy (aegisSoft)"]
+homepage = "https://aegissoft.com.tr"
+license = "MIT"
+
+[[stores]]
+name = "config"
+scope = "global"
+
+[[stores]]
+name = "presets"
+scope = "global"
+
+[[stores]]
+name = "localLibrary"
+scope = "global"
+
+[[settings_search]]
+id = "we-enabled"
+page = "wallpaper-engine"
+title = "aegis wallpaper engine"
+description = "Enable GPU wallpapers, live WGSL shaders, and liquid glass."
+keywords = "wallpaper background shader glass liquid aurora matrix nebula aegis"
+
+[[settings_search]]
+id = "we-glass"
+page = "wallpaper-engine"
+title = "Liquid Glass & Appearance"
+description = "Adjust opacity, blur, specular, text protection, scrim, tint, and shader palette."
+keywords = "opacity blur glass specular readability scrim tint shader color"
+
+[[settings_search]]
+id = "we-geometry"
+page = "wallpaper-engine"
+title = "Position, Shapes & Color FX"
+description = "Configure fit, anchor, zoom, scale, pan, rotation, mirror, mask shapes, border glow, gamma, temperature, and chromatic aberration."
+keywords = "position size fit anchor zoom scale pan rotate flip mirror shape rounded squircle ellipse diamond border glow gamma temperature vignette chromatic aberration"
+
+[[settings_search]]
+id = "we-library"
+page = "wallpaper-engine"
+title = "Steam Wallpaper Engine Library"
+description = "Scan local Wallpaper Engine 431960 projects, images, and videos."
+keywords = "steam workshop 431960 library import image video folder"
+
+[[settings_search]]
+id = "we-performance"
+page = "wallpaper-engine"
+title = "Wallpaper Performance"
+description = "Pause on blur, reduced motion, FPS cap, titlebar pill style, and auto-rotation."
+keywords = "fps cpu gpu battery pause rotation idle clock pill"
+
+[[settings_search]]
+id = "we-presets"
+page = "wallpaper-engine"
+title = "Wallpaper Presets & Backup"
+description = "Apply built-in presets, save custom sets, or import/export JSON."
+keywords = "preset theme export import json backup reset"

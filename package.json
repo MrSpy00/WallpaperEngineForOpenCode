@@ -1,0 +1,73 @@
+{
+  "name": "opencode-aegis-wallpaper-engine",
+  "version": "0.0.1",
+  "description": "GPU-accelerated wallpapers, live WGSL shaders, liquid glass, Steam Wallpaper Engine library, presets, and TUI companion for OpenCode V2.",
+  "type": "module",
+  "license": "MIT",
+  "author": "mrSpy (aegisSoft)",
+  "homepage": "https://aegissoft.com.tr",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MrSpy00/WallpaperEngineForOpenCode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MrSpy00/WallpaperEngineForOpenCode/issues"
+  },
+  "engines": {
+    "node": ">=20",
+    "bun": ">=1.2"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "opencode-v2",
+    "wallpaper-engine",
+    "wgsl",
+    "shader",
+    "liquid-glass",
+    "desktop",
+    "tui"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/index.ts",
+    "./rpc": "./src/rpc.ts",
+    "./tui": "./src/tui.tsx",
+    "./gui-experimental": "./gui/plugin.toml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "gui",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "bunx tsc --noEmit",
+    "test": "bun test",
+    "pack:check": "npm pack --dry-run"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.7.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.7.3"
+  },
+  "peerDependencies": {
+    "@opentui/core": ">=0.5.8",
+    "@opentui/solid": ">=0.5.8",
+    "solid-js": ">=1.9.0"
+  },
+  "peerDependenciesMeta": {
+    "@opentui/core": {
+      "optional": true
+    },
+    "@opentui/solid": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    }
+  }
+}
